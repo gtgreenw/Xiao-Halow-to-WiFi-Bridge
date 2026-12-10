@@ -4,6 +4,13 @@ A **HaLow-to-Wi‑Fi bridge** for Seeed Studio XIAO microcontrollers paired with
 
 This project is based on the **Morse Micro MM-IoT-SDK v2.10.4**, which provides official support for **RISC-V** architectures like the **ESP32-C6**.
 
+## OpenMANET mesh point on XIAO ESP32-C6
+
+For encrypted 802.11s peering and BATMAN-V forwarding, build the separate
+[experimental OpenMANET C6 application](examples/openmanet_c6/README.md).
+Its first-boot setup, radio configuration, and validation steps differ from
+the HaLow station/NAT bridge described below.
+
 ## Features
 
 - **Multi-Target Support** — Fully compatible with **XIAO ESP32-S3** (Xtensa) and **XIAO ESP32-C6** (RISC-V).

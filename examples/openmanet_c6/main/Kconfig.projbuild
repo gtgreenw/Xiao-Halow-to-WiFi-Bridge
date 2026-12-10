@@ -1,0 +1,133 @@
+menu "openmanet-32"
+
+    config HOP_MESH_ID
+        string "Mesh name suggested on the setup page (empty: none)"
+        default ""
+        help
+            Only a suggestion filled into the first-boot setup page. The mesh name and
+            password are chosen there by the owner and kept in NVS; nothing about the
+            network is built into the firmware.
+
+    config HOP_S1G_CHANNEL
+        int "HaLow channel (S1G channel number)"
+        range 1 51
+        default 28
+        help
+            The default before anything is chosen on the page. The channel's width,
+            frequency and operating class come from the country's channel table, as on
+            OpenMANET. OpenMANET's US default is channel 28 (916 MHz, 8 MHz wide).
+
+    config HOP_PRI_BW_MHZ
+        int "Primary channel width in MHz (0 = auto)"
+        range 0 2
+        default 0
+        help
+            Auto, as OpenMANET does it: 2 MHz on 4 and 8 MHz channels, else 1 MHz.
+            (In OpenMANET's wpa_supplicant config s1g_prim_chwidth=1 means 2 MHz.)
+
+    config HOP_PRI_1MHZ_IDX
+        int "Primary 1 MHz channel index inside the channel (-1 = auto)"
+        range -1 7
+        default -1
+        help
+            Auto, as OpenMANET does it: (channel width - 1) / 2, so 3 on an 8 MHz channel.
+
+    config HOP_BEACON_TUS
+        int "Beacon interval in TU"
+        range 15 10000
+        default 1000
+        help
+            OpenMANET's mesh default is 1000.
+
+    config HOP_TX_DBM
+        int "Cap HaLow TX power (dBm, 0 = regulatory maximum)"
+        range 0 30
+        default 8
+
+    config HOP_AUTO_GATEWAY
+        bool "Discover OpenMANET internet gateways automatically"
+        depends on LWIP_IPV6
+        default y
+        help
+            Keep the node's static mesh address. Select a BATMAN_V gateway and learn
+            its IPv4 address from OpenMANET ALFRED announcements over IPv6 link-local.
+            Use that gateway for the default route and DNS, as openmanetd does.
+            Without advertisements the node continues to provide mesh-only access.
+
+    config HOP_BAT_SUBNET
+        string "bat0 subnet (the node takes .<last byte of its bat address>)"
+        default "10.41.250.0"
+
+    config HOP_BAT_MASK
+        string "bat0 netmask"
+        default "255.255.0.0"
+
+    config HOP_PING_PEERS
+        bool "Ping every known bat0 node over the mesh every 5 s and log the result"
+        default y
+
+    config HOP_HALOW_SPI_MAX_HZ
+        int "Cap the HaLow SPI clock (Hz)"
+        range 1000000 50000000
+        default 40000000
+
+    config HOP_HALOW_RESET_HOLD_MS
+        int "Hold the HaLow chip in reset this long (ms)"
+        range 5 20000
+        default 8000
+
+    config HOP_HALOW_RESET_SETTLE_MS
+        int "HaLow chip boot time after reset (ms)"
+        range 20 2000
+        default 250
+
+    config HOP_AP_SSID
+        string "Hotspot name (empty: Meshpoint- and the last MAC bytes)"
+        default ""
+        help
+            The 2.4 GHz hotspot phones and laptops join to reach the mesh and the settings
+            page. The page can change it; this is the value before anything is saved there.
+
+    config HOP_AP_CHANNEL
+        int "Hotspot 2.4 GHz channel (the default before the page sets one)"
+        range 1 13
+        default 6
+
+    config HOP_AP_TX_DBM
+        int "Hotspot transmit power cap (dBm)"
+        range 2 20
+        default 11
+        help
+            Kept low by default: the 2.4 GHz radio's current peaks add to the HaLow radio's
+            on the same USB supply.
+
+    config HOP_AP_IP
+        string "Hotspot address (a /24; the settings page lives here)"
+        default "192.168.4.1"
+
+    config HOP_ROOT_DEFAULT_PASSWORD
+        string "Default root password (signs in to setup only)"
+        default "openmanet"
+        help
+            The hotspot page asks for user root and a password. Until setup is finished
+            this default signs in; setup makes the owner choose a new one, which replaces
+            it. Erasing the settings (BOOT held 5 s) brings the default back.
+
+    config HOP_RESET_GPIO
+        int "Button that erases the settings when held 5 s (-1: none)"
+        range -1 48
+        default 0
+        help
+            The XIAO ESP32S3's BOOT button is GPIO 0. Holding it for 5 seconds while the
+            node runs erases the settings (root password included) and restarts into
+            setup mode. (Held while
+            powering on, it still enters the ROM download mode as usual.)
+
+    config HOP_LED_GPIO
+        int "LED that blinks while waiting for setup (-1: none)"
+        range -1 48
+        default 21
+        help
+            The XIAO ESP32S3's user LED is GPIO 21, lit when the pin is low.
+
+endmenu

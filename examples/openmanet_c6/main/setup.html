@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenMANET-32 setup</title>
+<style>
+  /* Colors from openmanet.net, so the meshpoint looks like the rest of OpenMANET. */
+  :root {
+    --bg: #080a0a; --card: #0d0f12; --text: #e7ebf2; --muted: #9aa7b3;
+    --line: rgba(255, 255, 255, .08); --field: #080a0a;
+    --accent: #556b2f; --accent-text: #a4c069; --on-accent: #f3f3f3;
+    --ok: #a4c069; --warn: #d29922; --bad: #f85149;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, "Noto Sans", sans-serif; }
+  main { max-width: 520px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 22px; margin: 4px 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 16px; font-size: 15px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+            padding: 14px 16px; margin-bottom: 14px; }
+  h2 { font-size: 16px; margin: 0 0 4px; display: flex; gap: 10px; align-items: center; }
+  .num { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+         background: var(--accent); color: var(--on-accent); font-size: 13px; font-weight: 600; flex: none; }
+  .hint { font-size: 13px; color: var(--muted); margin: 4px 0 0; }
+  label { display: block; font-size: 14px; color: var(--muted); margin: 12px 0 4px; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  input[type=text], input[type=password] {
+    width: 100%; padding: 11px 12px; font-size: 16px; color: var(--text); background: var(--field);
+    border: 1px solid var(--line); border-radius: 8px; }
+  input:focus { outline: 2px solid var(--accent-text); outline-offset: -1px; }
+  input[type=checkbox] { accent-color: var(--accent); }
+  input[aria-invalid=true] { border-color: var(--bad); }
+  .check { display: flex; align-items: center; gap: 8px; color: var(--text); margin-top: 12px; font-size: 15px; }
+  button { font-size: 16px; padding: 12px 14px; border-radius: 999px; border: 0; cursor: pointer; font-family: inherit; }
+  button.primary { background: var(--accent); color: var(--on-accent); width: 100%; font-weight: 600;
+                   box-shadow: 0 6px 20px rgba(85, 107, 47, .35); }
+  button.link { background: none; color: var(--accent-text); padding: 0 4px; font-size: 14px; }
+  button:disabled { opacity: .5; cursor: default; }
+  #msg, #l_msg { min-height: 1.4em; margin: 10px 0 0; font-size: 14px; color: var(--bad); }
+  .done h2 { color: var(--ok); }
+  .done ol { padding-left: 20px; margin: 8px 0 0; }
+  .done li { margin: 6px 0; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+  select {
+    width: 100%; padding: 11px 12px; font-size: 16px; color: var(--text); background: var(--field);
+    border: 1px solid var(--line); border-radius: 8px; font-family: inherit; }
+  select:focus { outline: 2px solid var(--accent-text); outline-offset: -1px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  details { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+  summary { cursor: pointer; color: var(--accent-text); font-size: 15px; }
+  .hero { display: block; width: 160px; height: 160px; margin: 8px auto 4px; }
+  #login h1, #login .sub { text-align: center; }
+</style>
+</head>
+<body>
+<main>
+  <form id="login" hidden novalidate>
+    <img class="hero" src="/board.webp" alt="" width="160" height="160">
+    <h1>Sign in to set up</h1>
+    <p class="sub">This meshpoint has not been set up yet. Sign in with the default user name and
+      password from its instructions.</p>
+    <section>
+      <label for="l_user">User name</label>
+      <input type="text" id="l_user" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <label for="l_pass">Password</label>
+      <div class="row">
+        <input type="password" id="l_pass" autocomplete="current-password" autocapitalize="off" autocorrect="off">
+        <button type="button" class="link" data-show="l_pass">Show</button>
+      </div>
+    </section>
+    <button type="submit" class="primary" id="l_go">Sign in</button>
+    <p id="l_msg" role="alert"></p>
+  </form>
+
+  <form id="f" hidden autocomplete="off" novalidate>
+    <h1>Set up your meshpoint</h1>
+    <p class="sub">Choose a new root password, tell the meshpoint which OpenMANET network to join, and
+      choose the Wi-Fi hotspot it will offer. It stays on this setup network until you finish.</p>
+
+    <section>
+      <h2><span class="num">1</span>New root password</h2>
+      <p class="hint">Replaces the default password. From now on you sign in to this page as root
+        with it.</p>
+      <label for="root_password">New root password (8 or more characters)</label>
+      <div class="row">
+        <input type="password" id="root_password" maxlength="63" autocomplete="new-password" autocapitalize="off" autocorrect="off">
+        <button type="button" class="link" data-show="root_password">Show</button>
+      </div>
+      <label for="root_password2">New root password again</label>
+      <input type="password" id="root_password2" maxlength="63" autocomplete="new-password" autocapitalize="off" autocorrect="off">
+    </section>
+
+    <section>
+      <h2><span class="num">2</span>Your OpenMANET network</h2>
+      <p class="hint">Use the same mesh name and password as your OpenMANET nodes (in LuCI, the
+        HaLow mesh interface's Mesh ID and key).</p>
+      <label for="mesh_id">Mesh name</label>
+      <input type="text" id="mesh_id" maxlength="32" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <label for="mesh_password">Mesh password</label>
+      <div class="row">
+        <input type="password" id="mesh_password" maxlength="63" autocapitalize="off" autocorrect="off">
+        <button type="button" class="link" data-show="mesh_password">Show</button>
+      </div>
+      <label class="check"><input type="checkbox" id="mesh_open"> This mesh has no password</label>
+      <details id="radio">
+        <summary>Radio settings</summary>
+        <p class="hint">Already set to OpenMANET's defaults. Change them only if your nodes use another
+          channel (in LuCI: Network, Wireless, the HaLow radio's channel settings).</p>
+        <div class="grid2">
+          <div>
+            <label for="r_width">Width</label>
+            <select id="r_width"></select>
+          </div>
+          <div>
+            <label for="r_chan">Channel</label>
+            <select id="r_chan"></select>
+          </div>
+          <div>
+            <label for="r_pbw">Primary width</label>
+            <select id="r_pbw"></select>
+          </div>
+          <div>
+            <label for="r_pidx">Primary index</label>
+            <select id="r_pidx"></select>
+          </div>
+        </div>
+        <p class="hint" id="r_info"></p>
+      </details>
+    </section>
+
+    <section>
+      <h2><span class="num">3</span>This meshpoint's hotspot</h2>
+      <p class="hint">Phones and laptops join this to reach the mesh and this page.</p>
+      <label for="ap_ssid">Hotspot name</label>
+      <input type="text" id="ap_ssid" maxlength="32" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <label for="ap_password">Hotspot password (8 or more characters)</label>
+      <div class="row">
+        <input type="password" id="ap_password" maxlength="63" autocapitalize="off" autocorrect="off">
+        <button type="button" class="link" data-show="ap_password">Show</button>
+      </div>
+      <label for="ap_password2">Hotspot password again</label>
+      <input type="password" id="ap_password2" maxlength="63" autocapitalize="off" autocorrect="off">
+    </section>
+
+    <button type="submit" class="primary" id="go">Finish setup</button>
+    <p id="msg" role="alert"></p>
+  </form>
+
+  <section class="done" id="done" hidden>
+    <h2>Setup saved</h2>
+    <p>The meshpoint is restarting and joining <span class="mono" id="d-mesh"></span>.
+      This setup network goes away.</p>
+    <ol>
+      <li>Wait about 20 seconds.</li>
+      <li>Join the Wi-Fi network <span class="mono" id="d-ssid"></span> with the password you chose.</li>
+      <li>Open <span class="mono">http://192.168.4.1</span> and sign in as root with your new password
+        to see the mesh and change settings.</li>
+    </ol>
+    <p class="hint">Locked out? Hold the BOOT button for 5 seconds to erase the settings, root password
+      included, and start setup again.</p>
+  </section>
+</main>
+
+<script src="/radio.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+
+function bad(id, text) {
+  $(id).setAttribute("aria-invalid", "true");
+  $(id).focus();
+  $("msg").textContent = text;
+  return false;
+}
+
+function check() {
+  for (const i of document.querySelectorAll("input")) i.removeAttribute("aria-invalid");
+  const rp = $("root_password").value, rp2 = $("root_password2").value;
+  const id = $("mesh_id").value.trim(), mp = $("mesh_password").value, open = $("mesh_open").checked;
+  const ss = $("ap_ssid").value.trim(), ap = $("ap_password").value, ap2 = $("ap_password2").value;
+  if (rp.length < 8 || rp.length > 63) return bad("root_password", "The root password needs 8 to 63 characters.");
+  if (rp !== rp2) return bad("root_password2", "The two root passwords are different.");
+  if (!id) return bad("mesh_id", "Enter the mesh name.");
+  if (!open && !mp) return bad("mesh_password", "Enter the mesh password, or tick “This mesh has no password”.");
+  if (!open && (mp.length < 8 || mp.length > 63)) return bad("mesh_password", "The mesh password is 8 to 63 characters.");
+  if (!ss) return bad("ap_ssid", "Enter a hotspot name.");
+  if (ap.length < 8 || ap.length > 63) return bad("ap_password", "The hotspot password needs 8 to 63 characters.");
+  if (ap !== ap2) return bad("ap_password2", "The two hotspot passwords are different.");
+  $("msg").textContent = "";
+  return true;
+}
+
+for (const b of document.querySelectorAll("[data-show]")) {
+  b.addEventListener("click", () => {
+    const i = $(b.dataset.show);
+    i.type = i.type === "password" ? "text" : "password";
+    b.textContent = i.type === "password" ? "Show" : "Hide";
+    if (b.dataset.show === "ap_password") $("ap_password2").type = i.type;
+    if (b.dataset.show === "root_password") $("root_password2").type = i.type;
+  });
+}
+
+$("mesh_open").addEventListener("change", () => {
+  $("mesh_password").disabled = $("mesh_open").checked;
+  if ($("mesh_open").checked) $("mesh_password").value = "";
+});
+
+$("f").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!check()) return;
+  $("go").disabled = true;
+  $("msg").textContent = "";
+  const body = {
+    root_password: $("root_password").value,
+    mesh_id: $("mesh_id").value.trim(), mesh_password: $("mesh_password").value, mesh_open: $("mesh_open").checked,
+    ap_ssid: $("ap_ssid").value.trim(), ap_password: $("ap_password").value,
+    radio: Radio.loaded() ? Radio.values() : undefined,
+  };
+  try {
+    const r = await fetch("/api/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    let j = {};
+    try { j = await r.json(); } catch (err) {}
+    if (r.status === 401) {
+      showLogin("Your sign-in ran out. Sign in again; nothing was saved.");
+    } else if (r.ok && j.ok) {
+      $("d-mesh").textContent = body.mesh_id;
+      $("d-ssid").textContent = body.ap_ssid;
+      $("f").hidden = true;
+      $("done").hidden = false;
+      window.scrollTo(0, 0);
+    } else {
+      $("msg").textContent = j.message || ("Error " + r.status);
+      $("go").disabled = false;
+    }
+  } catch (err) {
+    $("msg").textContent = "Could not reach the meshpoint. Are you still on its setup network?";
+    $("go").disabled = false;
+  }
+  for (const k of ["root_password", "root_password2", "mesh_password", "ap_password", "ap_password2"]) $(k).value = "";
+});
+
+function showLogin(text) {
+  $("f").hidden = true;
+  $("login").hidden = false;
+  $("l_msg").textContent = text || "";
+  $("go").disabled = false;
+  $("l_user").focus();
+}
+
+$("login").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("l_go").disabled = true;
+  $("l_msg").textContent = "Signing in…";
+  try {
+    const r = await fetch("/api/login", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: $("l_user").value.trim(), password: $("l_pass").value }) });
+    let j = {};
+    try { j = await r.json(); } catch (err) {}
+    $("l_pass").value = "";
+    if (r.ok && j.ok) { $("l_msg").textContent = ""; await start(); }
+    else $("l_msg").textContent = j.message || ("Error " + r.status);
+  } catch (err) {
+    $("l_msg").textContent = "Could not reach the meshpoint. Are you still on its setup network?";
+  }
+  $("l_go").disabled = false;
+});
+
+async function start() {
+  let r;
+  try { r = await fetch("/api/status", { cache: "no-store" }); }
+  catch (e) { showLogin("Could not reach the meshpoint. Are you still on its setup network?"); return; }
+  if (r.status === 401) { showLogin(); return; }
+  let st = {};
+  try { st = await r.json(); } catch (e) {}
+  $("mesh_id").value = $("mesh_id").value || st.mesh_id || "";
+  $("ap_ssid").value = $("ap_ssid").value || st.ap_ssid || "";
+  if (!Radio.loaded()) Radio.load().catch(() => {});
+  $("login").hidden = true;
+  $("f").hidden = false;
+  $("root_password").focus();
+}
+
+start();
+</script>
+</body>
+</html>
